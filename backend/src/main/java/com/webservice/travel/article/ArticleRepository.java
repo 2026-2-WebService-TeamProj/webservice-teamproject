@@ -22,4 +22,7 @@ public interface ArticleRepository extends JpaRepository<Article, Long> {
 
     // 특정 사용자가 쓴 글 (프로필 화면): WHERE user_id = ?
     List<Article> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    // 지역과 제목 키워드를 함께 적용하고 최신순으로 조회한다.
+    List<Article> findByRegionAndTitleContainingOrderByCreatedAtDesc(String region, String keyword);
 }
