@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import com.webservice.travel.article.dto.ArticleCreateRequest;
 import org.springframework.http.HttpStatus;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/articles")
 @RequiredArgsConstructor
@@ -19,6 +21,13 @@ public class ArticleController {
     @GetMapping("/{id}")
     public ResponseEntity<ArticleResponse> getArticle(@PathVariable Long id) {
         return ResponseEntity.ok(articleService.getArticle(id));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<ArticleResponse>> getArticles(
+            @RequestParam(required = false) String region,
+            @RequestParam(required = false) String keyword) {
+        return ResponseEntity.ok(articleService.searchArticles(region, keyword));
     }
 
     @PostMapping

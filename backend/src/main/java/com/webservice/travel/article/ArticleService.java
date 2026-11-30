@@ -9,6 +9,7 @@ import com.webservice.travel.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -57,5 +58,28 @@ public class ArticleService {
 
         Article savedArticle = articleRepository.save(article);
         return ArticleResponse.from(savedArticle);
+    }
+
+    public List<ArticleResponse> searchArticles(String region, String keyword) {
+        String normalizedRegion = region == null ? null : region.trim();
+        String normalizedKeyword = keyword == null ? null : keyword.trim();
+
+        boolean hasRegion = normalizedRegion != null && !normalizedRegion.isBlank();
+        boolean hasKeyword = normalizedKeyword != null && !normalizedKeyword.isBlank();
+
+        List<Article> articles;
+        if (hasRegion && hasKeyword) {
+            articles = articleRepository.findByRegionAndTitleContainingOrderByCreatedAtDesc(normalizedRegion, normalizedKeyword);
+        } else if (hasRegion) {
+            articles = articleRepository.findByRegionOrderByCreatedAtDesc(normalizedRegion);
+        } else if (hasKeyword) {
+            articles = articleRepository.findByTitleContainingOrderByCreatedAtDesc(normalizedKeyword);
+        } else {
+            articles = articleRepository.findAllByOrderByCreatedAtDesc();
+        }
+
+        return articles.stream()
+                .map(ArticleResponse::from)
+                .toList();
     }
 }
