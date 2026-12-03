@@ -21,3 +21,70 @@ button:focus {
 .article-body {
   white-space: pre-line;
 }
+
+/* 후기 첨부 이미지 (상세 화면) */
+.article-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.article-image {
+  margin: 0;
+}
+
+.article-image img {
+  width: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+}
+
+.article-image figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  color: #999;
+  font-size: 0.8rem;
+  word-break: break-all;
+}
+
+/* 이미지 업로드 (에디터) */
+.image-upload-label {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.image-upload-error {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.image-upload-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.image-upload-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.image-upload-item img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #ddd;
+}
+
+.image-upload-item.is-new img {
+  border: 2px dashed #5cb85c;
+}
