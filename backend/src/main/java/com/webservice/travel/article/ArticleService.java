@@ -27,6 +27,8 @@ public class ArticleService {
     public ArticleResponse updateArticle(Long id, ArticleUpdateRequest request) {
         Article article = findArticle(id);
         article.update(request.title(), request.body(), request.region());
+        // @PreUpdate는 flush 시점에 실행되므로, 먼저 flush해야 응답에 바뀐 updatedAt이 담긴다.
+        articleRepository.flush();
         return ArticleResponse.from(article);
     }
 
