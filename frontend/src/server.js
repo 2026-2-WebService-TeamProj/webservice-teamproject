@@ -2,6 +2,7 @@
 import { belongsTo, createServer, Factory, hasMany, Model, RestSerializer } from 'miragejs'
 import faker from 'faker'
 import { orderBy, isNull, sample, sampleSize } from 'lodash-es'
+import { API_BASE_URL } from './api'
 
 // 여행 후기 mock 데이터 (13주차: 백엔드 연결 전 화면 확인용)
 const travelArticles = [
@@ -197,6 +198,9 @@ function makeServer({ environment = 'development' } = {}) {
     },
 
     routes() {
+      // 실제 Spring Boot API(api.js의 API_BASE_URL)로 가는 요청은 mock이 가로채지 않고 그대로 보낸다.
+      this.passthrough(`${API_BASE_URL}/**`)
+
       this.get('/articles/feed', (schema) => schema.articles.all().filter((article) => article.author.following))
 
       this.get('/articles', (schema, request) => {
