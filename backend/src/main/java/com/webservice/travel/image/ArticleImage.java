@@ -15,8 +15,6 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDateTime;
 
@@ -24,7 +22,7 @@ import java.time.LocalDateTime;
  * 후기에 첨부한 이미지 파일
  * - Article과 N:1 관계: 후기 하나에 이미지 여러 장을 올릴 수 있다.
  * - Render 무료 플랜은 재배포할 때 서버 디스크 파일이 지워지므로, 파일 내용(data)을 DB에 저장한다.
- * - 후기를 삭제하면 DB의 ON DELETE CASCADE로 첨부 이미지도 함께 삭제된다.
+ * - 후기를 삭제하면 ArticleService에서 첨부 이미지를 먼저 지운다.
  */
 @Entity
 @Table(name = "article_images")
@@ -39,7 +37,6 @@ public class ArticleImage {
     // 첨부한 후기 FK (article_images.article_id → articles.id)
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "article_id", nullable = false)
-    @OnDelete(action = OnDeleteAction.CASCADE)
     private Article article;
 
     // 사용자가 올린 원래 파일 이름 (다운로드할 때 이 이름으로 내려준다)
