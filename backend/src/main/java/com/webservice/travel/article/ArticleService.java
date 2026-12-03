@@ -3,6 +3,7 @@ package com.webservice.travel.article;
 import com.webservice.travel.article.dto.ArticleResponse;
 import com.webservice.travel.article.dto.ArticleUpdateRequest;
 import com.webservice.travel.global.exception.NotFoundException;
+import com.webservice.travel.image.ArticleImageRepository;
 import com.webservice.travel.article.dto.ArticleCreateRequest;
 import com.webservice.travel.user.User;
 import com.webservice.travel.user.UserRepository;
@@ -17,6 +18,7 @@ import java.util.List;
 public class ArticleService {
 
     private final ArticleRepository articleRepository;
+    private final ArticleImageRepository articleImageRepository;
 
     public ArticleResponse getArticle(Long id) {
         Article article = findArticle(id);
@@ -35,6 +37,8 @@ public class ArticleService {
     @Transactional
     public void deleteArticle(Long id) {
         Article article = findArticle(id);
+        // 첨부 이미지를 먼저 지운 뒤 후기를 삭제한다.
+        articleImageRepository.deleteByArticleId(id);
         articleRepository.delete(article);
     }
 
