@@ -7,6 +7,11 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.stream.Collectors;
 
@@ -40,6 +45,30 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException exception) {
         return error(HttpStatus.BAD_REQUEST, "요청한 데이터가 기존 데이터와 충돌합니다.");
+    }
+
+    // /api/articles/abc처럼 경로 값의 형식이 틀린 경우
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException exception) {
+        return error(HttpStatus.BAD_REQUEST, exception.getName() + " 값이 올바르지 않습니다.");
+    }
+
+    // 없는 API 주소
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException exception) {
+        return error(HttpStatus.NOT_FOUND, "요청한 주소를 찾을 수 없습니다.");
+    }
+
+    // 파일 업로드: 5MB 초과
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSize(MaxUploadSizeExceededException exception) {
+        return error(HttpStatus.PAYLOAD_TOO_LARGE, "파일은 5MB 이하만 업로드할 수 있습니다.");
+    }
+
+    // 파일 업로드: file 파트 없음 / multipart 형식이 아닌 요청
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+    public ResponseEntity<ErrorResponse> handleMultipart(Exception exception) {
+        return error(HttpStatus.BAD_REQUEST, "업로드할 파일(file)을 multipart/form-data로 보내 주세요.");
     }
 
     @ExceptionHandler(Exception.class)
