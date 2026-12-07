@@ -3,6 +3,7 @@ package com.webservice.travel.article;
 import com.webservice.travel.article.dto.ArticleResponse;
 import com.webservice.travel.article.dto.ArticleUpdateRequest;
 import com.webservice.travel.global.exception.NotFoundException;
+import com.webservice.travel.image.ArticleImageRepository;
 import com.webservice.travel.article.dto.ArticleCreateRequest;
 import com.webservice.travel.user.User;
 import com.webservice.travel.user.UserRepository;
@@ -17,6 +18,7 @@ import java.util.List;
 public class ArticleService {
 
     private final ArticleRepository articleRepository;
+    private final ArticleImageRepository articleImageRepository;
 
     public ArticleResponse getArticle(Long id) {
         Article article = findArticle(id);
@@ -27,12 +29,16 @@ public class ArticleService {
     public ArticleResponse updateArticle(Long id, ArticleUpdateRequest request) {
         Article article = findArticle(id);
         article.update(request.title(), request.body(), request.region());
+        // @PreUpdate는 flush 시점에 실행되므로, 먼저 flush해야 응답에 바뀐 updatedAt이 담긴다.
+        articleRepository.flush();
         return ArticleResponse.from(article);
     }
 
     @Transactional
     public void deleteArticle(Long id) {
         Article article = findArticle(id);
+        // 첨부 이미지를 먼저 지운 뒤 후기를 삭제한다.
+        articleImageRepository.deleteByArticleId(id);
         articleRepository.delete(article);
     }
 
