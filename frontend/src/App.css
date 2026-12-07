@@ -2,6 +2,36 @@ button:focus {
   outline: none;
 }
 
+/* 검색은 피드 탭 아래, 게시글 목록 위에 배치합니다. */
+.home-page .search-form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.home-page .search-form .form-control {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  border-radius: 0.25rem;
+}
+
+.home-page .search-form .btn {
+  flex: 0 0 auto;
+  border-radius: 0.25rem;
+}
+
+@media (max-width: 767px) {
+  .home-page .search-form {
+    flex-wrap: wrap;
+  }
+
+  .home-page .search-form .form-control {
+    flex: 1 1 100%;
+  }
+
+}
+
 /* 여행 후기 블로그 추가 스타일 */
 .region-tag {
   display: inline-block;

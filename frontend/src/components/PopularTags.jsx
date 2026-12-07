@@ -1,35 +1,39 @@
 import React from 'react'
-import { useQuery } from 'react-query'
+import classNames from 'classnames'
 
-function PopularTags({ onTagClick }) {
-  const { data, isFetching, isError } = useQuery('/tags', { placeholderData: { tags: [] } })
+// 부모 Home에서 전달한 지역 목록만 표시하고 /tags API는 호출하지 않습니다.
+function PopularTags({ regions = [], selectedRegion = '', onTagClick }) {
+    return (
+        <div className="sidebar">
+            <p>인기 지역</p>
+            <div className="tag-list">
+                {/* 전체 선택으로 지역 필터를 해제합니다. */}
+                <button
+                    type="button"
+                    className={classNames('tag-pill tag-default', {
+                        'tag-outline': selectedRegion !== '',
+                    })}
+                    onClick={() => onTagClick('')}
+                >
+                    전체
+                </button>
 
-  function content() {
-    if (isFetching) return <p>Loading tags...</p>
-    if (isError) return <p>Loading tags failed :(</p>
-
-    return data.tags.map((tag) => (
-      <a
-        href="#"
-        key={tag}
-        className="tag-pill tag-default"
-        onClick={(e) => {
-          e.preventDefault()
-
-          onTagClick(tag)
-        }}
-      >
-        {tag}
-      </a>
-    ))
-  }
-
-  return (
-    <div className="sidebar">
-      <p>Popular Tags</p>
-      <div className="tag-list">{content()}</div>
-    </div>
-  )
+                {/* Home에서 받은 지역을 누르면 해당 지역으로 게시글을 검색합니다. */}
+                {regions.map((region) => (
+                    <button
+                        type="button"
+                        key={region}
+                        className={classNames('tag-pill tag-default', {
+                            'tag-outline': selectedRegion !== region,
+                        })}
+                        onClick={() => onTagClick(region)}
+                    >
+                        {region}
+                    </button>
+                ))}
+            </div>
+        </div>
+    )
 }
 
 export default PopularTags

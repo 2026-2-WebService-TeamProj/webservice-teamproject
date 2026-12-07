@@ -31,8 +31,7 @@ if (window.Cypress && process.env.NODE_ENV === 'test') {
   })
   cyServer.logging = false
 } else {
-  // 13주차: 백엔드 연결 전이라 배포(Vercel)에서도 Mirage mock 서버로 화면을 보여준다.
-  // 14주차에 Spring Boot API를 연결하면 이 부분을 axios.defaults.baseURL 설정으로 바꾼다.
+  // 기존 mock 화면은 Mirage로 유지하고, server.js의 passthrough가 실제 백엔드 요청을 전달합니다.
   makeServer({ environment: 'development' })
 }
 

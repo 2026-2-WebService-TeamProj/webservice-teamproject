@@ -20,7 +20,8 @@ const limit = 10
 function ArticleList({ filters = initialFilters }) {
   const [offset, setOffset] = React.useState(0)
   const { data, isFetching, isError, isSuccess } = useArticlesQuery({ filters: { ...filters, offset } })
-  const pages = Math.ceil(data.articlesCount / limit)
+  // 요청 전이거나 실패해 data가 없어도 페이지 수 계산에서 화면이 멈추지 않게 합니다.
+  const pages = Math.ceil((data?.articlesCount ?? 0) / limit)
 
   useDeepCompareEffect(() => {
     if (!isNil(filters.offset)) {
