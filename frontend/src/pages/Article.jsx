@@ -1,14 +1,36 @@
 import React from 'react'
-import { ArticleMeta, ArticleComments } from '../components'
-import { useArticleQuery } from '../hooks'
+import { Link, useParams } from 'react-router-dom'
+import { errorMessage } from '../api'
+import { ArticleImages, ArticleMeta } from '../components'
+import { useArticleDetailQuery } from '../hooks'
 
-// Conduit 원본 Article 페이지를 여행 후기 상세 화면으로 수정
-// - 제목 위에 여행 지역 태그 추가
-// - 본문 줄바꿈(문단) 유지, 소개(description)는 부제목으로 표시
-// - 태그 목록 표시
+// 후기 상세 화면: GET /api/articles/{id}로 실제 백엔드에서 조회
+// - 지역 태그, 제목, 작성자·날짜, 본문(줄바꿈 유지), 첨부 이미지
+// - 댓글·팔로우·좋아요는 백엔드 기능이 없어 화면에서 뺐다. (좋아요 자리는 북마크로 바꿀 예정)
 function Article() {
-  const { data } = useArticleQuery()
-  const { title, description, body, region, tagList = [] } = data.article
+  const { slug: id } = useParams()
+  const { data: article, isLoading, isError, error } = useArticleDetailQuery(id)
+
+  if (isLoading) {
+    return (
+      <div className="container page">
+        <p>후기를 불러오는 중...</p>
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="container page">
+        <ul className="error-messages">
+          <li>{errorMessage(error, '후기를 불러오지 못했습니다.')}</li>
+        </ul>
+        <Link to="/">홈으로 돌아가기</Link>
+      </div>
+    )
+  }
+
+  const { title, body, region } = article
 
   return (
     <div className="article-page">
@@ -20,33 +42,19 @@ function Article() {
             </span>
           )}
           <h1>{title}</h1>
-          <ArticleMeta />
+          <ArticleMeta article={article} />
         </div>
       </div>
       <div className="container page">
         <div className="row article-content">
           <div className="col-md-12">
-            {description && <p className="article-description">{description}</p>}
             <p className="article-body">{body}</p>
-            {tagList.length > 0 && (
-              <ul className="tag-list">
-                {tagList.map((tag) => (
-                  <li key={tag} className="tag-default tag-pill tag-outline">
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ArticleImages articleId={id} />
           </div>
         </div>
         <hr />
         <div className="article-actions">
-          <ArticleMeta />
-        </div>
-        <div className="row">
-          <div className="col-xs-12 col-md-8 offset-md-2">
-            <ArticleComments />
-          </div>
+          <ArticleMeta article={article} />
         </div>
       </div>
     </div>

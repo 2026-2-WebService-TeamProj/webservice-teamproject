@@ -1,44 +1,32 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { useArticleQuery, useAuth } from '../hooks'
 import DeleteArticleButton from './DeleteArticleButton'
-import FavoriteArticleButton from './FavoriteArticleButton'
-import FollowAuthorButton from './FollowAuthorButton'
 
-function ArticleMeta() {
-  const { data } = useArticleQuery()
-  const { authUser } = useAuth()
-  const { author, createdAt, favorited, favoritesCount, slug } = data.article
-  const canUpdate = authUser?.username === author?.username
+const formatDate = (value) => new Date(value).toLocaleDateString('ko-KR')
+
+// 후기 상세 화면의 작성자·날짜·수정/삭제 버튼
+// - 로그인(Spring Security) 연동 전이라 수정·삭제 버튼을 모두에게 보여준다.
+//   로그인이 붙으면 작성자 본인(authorId)일 때만 보이도록 바꾼다.
+function ArticleMeta({ article }) {
+  const { id, authorNickname, createdAt, updatedAt } = article
+  const edited = updatedAt && createdAt && formatDate(updatedAt) !== formatDate(createdAt)
 
   return (
     <div className="article-meta">
-      <Link to={`/profile/${author?.username}`}>
-        <img src={author?.image} />
-      </Link>
       <div className="info">
-        <Link to={`/profile/${author?.username}`} className="author">
-          {author?.username}
-        </Link>
-        <span className="date">{new Date(createdAt).toLocaleDateString('ko-KR')}</span>
-      </div>
-      {canUpdate ? (
-        <span>
-          <Link className="btn btn-outline-secondary btn-sm" to={`/editor/${slug}`}>
-            <i className="ion-edit" /> 수정
-          </Link>
-          &nbsp;&nbsp;
-          <DeleteArticleButton />
+        <span className="author">{authorNickname}</span>
+        <span className="date">
+          {formatDate(createdAt)}
+          {edited && ` (수정 ${formatDate(updatedAt)})`}
         </span>
-      ) : (
-        <>
-          <FollowAuthorButton />
-          &nbsp;&nbsp;
-          <FavoriteArticleButton slug={slug} favorited={favorited}>
-            &nbsp; {favorited ? '좋아요 취소' : '좋아요'} <span className="counter">({favoritesCount})</span>
-          </FavoriteArticleButton>
-        </>
-      )}
+      </div>
+      <span>
+        <Link className="btn btn-outline-secondary btn-sm" to={`/editor/${id}`}>
+          <i className="ion-edit" /> 수정
+        </Link>
+        &nbsp;&nbsp;
+        <DeleteArticleButton />
+      </span>
     </div>
   )
 }
