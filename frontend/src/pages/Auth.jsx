@@ -1,9 +1,9 @@
 import React from 'react'
 import { Link, useNavigate, useMatch } from 'react-router-dom'
 import { Formik, Form, Field } from 'formik'
-import axios from 'axios'
 import { FormErrors } from '../components'
 import { useAuth } from '../hooks'
+import api, { errorMessage } from '../api'
 
 function Auth() {
   const navigate = useNavigate()
@@ -12,17 +12,23 @@ function Auth() {
 
   async function onSubmit(values, actions) {
     try {
-      const { data } = await axios.post(`/users${isRegister ? '' : '/login'}`, { user: values })
+      const credentials = { email: values.email, password: values.password }
+      let data
 
-      login(data.user)
+      if (isRegister) {
+        await api.post('/users', { ...credentials, nickname: values.username })
+        const loginResponse = await api.post('/auth/login', credentials)
+        data = loginResponse.data
+      } else {
+        const loginResponse = await api.post('/auth/login', credentials)
+        data = loginResponse.data
+      }
+
+      login(data)
 
       navigate('/')
     } catch (error) {
-      const { status, data } = error.response
-
-      if (status === 422) {
-        actions.setErrors(data.errors)
-      }
+      actions.setStatus(errorMessage(error, '회원가입 또는 로그인에 실패했습니다.'))
     }
   }
 
@@ -41,8 +47,9 @@ function Auth() {
               onSubmit={onSubmit}
               initialValues={isRegister ? { ...loginInitialValues, username: '' } : loginInitialValues}
             >
-              {({ isSubmitting }) => (
+              {({ isSubmitting, status }) => (
                 <>
+                  {status && <p className="error-messages">{status}</p>}
                   <FormErrors />
                   <Form>
                     {isRegister && (

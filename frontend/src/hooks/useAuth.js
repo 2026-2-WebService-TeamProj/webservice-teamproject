@@ -1,14 +1,22 @@
-import axios from 'axios'
 import { isEmpty } from 'lodash-es'
 import { useSnapshot } from 'valtio'
 import { proxyWithComputed } from 'valtio/utils'
+import api from '../api'
 
 function getAuthUser() {
-  const jwt = window.localStorage.getItem('jwtToken')
+  const savedUser = window.localStorage.getItem('jwtToken')
 
-  if (!jwt) return {}
+  if (!savedUser) return {}
 
-  return JSON.parse(atob(jwt))
+  try {
+    return JSON.parse(savedUser)
+  } catch {
+    try {
+      return JSON.parse(atob(savedUser))
+    } catch {
+      return {}
+    }
+  }
 }
 
 const state = proxyWithComputed(
@@ -20,23 +28,33 @@ const state = proxyWithComputed(
   }
 )
 
+if (state.authUser.token) {
+  api.defaults.headers.common.Authorization = `Bearer ${state.authUser.token}`
+}
+
 const actions = {
-  login: (user) => {
-    state.authUser = user
+  login: (response) => {
+    const authUser = {
+      ...response.user,
+      username: response.user.nickname,
+      token: response.accessToken,
+    }
 
-    window.localStorage.setItem('jwtToken', btoa(JSON.stringify(state.authUser)))
+    state.authUser = authUser
 
-    axios.defaults.headers.Authorization = `Token ${state.authUser.token}`
+    window.localStorage.setItem('jwtToken', JSON.stringify(authUser))
+    api.defaults.headers.common.Authorization = `Bearer ${authUser.token}`
   },
   logout: () => {
     state.authUser = {}
 
     window.localStorage.removeItem('jwtToken')
+    delete api.defaults.headers.common.Authorization
   },
   checkAuth: () => {
     const authUser = getAuthUser()
 
-    if (!authUser || isEmpty(authUser)) {
+    if (isEmpty(authUser) || !authUser.token) {
       actions.logout()
     }
   },
