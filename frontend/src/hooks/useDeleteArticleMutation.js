@@ -11,7 +11,7 @@ function useDeleteArticleMutation() {
   return useMutation(() => api.delete(`/articles/${id}`), {
     onSuccess: () => {
       queryClient.removeQueries(['article', String(id)])
-      queryClient.invalidateQueries('/articles')
+      queryClient.invalidateQueries(['/articles'])
 
       navigate('/')
     },

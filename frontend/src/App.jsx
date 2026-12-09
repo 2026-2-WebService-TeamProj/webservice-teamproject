@@ -14,14 +14,14 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <GuestRoute path="/register" element={<Auth key="register" />} />
-          <GuestRoute path="/login" element={<Auth key="login" />} />
-          <AuthRoute path="/settings" element={<Settings />} />
-          <AuthRoute path="/editor" element={<Editor />} />
-          <Route path="/editor/:slug" element={<Editor />} />
+          <Route path="/register" element={<GuestRoute><Auth key="register" /></GuestRoute>} />
+          <Route path="/login" element={<GuestRoute><Auth key="login" /></GuestRoute>} />
+          <Route path="/settings" element={<AuthRoute><Settings /></AuthRoute>} />
+          <Route path="/editor" element={<AuthRoute><Editor /></AuthRoute>} />
+          <Route path="/editor/:slug" element={<AuthRoute><Editor /></AuthRoute>} />
           <Route path="/article/:slug" element={<Article />} />
           <Route path="/profile/:username" element={<Profile />} />
-          <AuthRoute path="/@:username" element={<Profile />} />
+          <Route path="/@:username" element={<AuthRoute><Profile /></AuthRoute>} />
         </Routes>
       </main>
       <footer>

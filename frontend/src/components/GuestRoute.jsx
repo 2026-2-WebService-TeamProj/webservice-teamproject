@@ -1,13 +1,13 @@
 import React from 'react'
-import { Navigate, Route } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useAuth } from '../hooks'
 
-function GuestRoute(props) {
+function GuestRoute({ children }) {
   const { isAuth } = useAuth()
 
-  if (isAuth) return <Navigate to="/" />
+  if (isAuth) return <Navigate to="/" replace />
 
-  return <Route {...props} />
+  return children
 }
 
 export default GuestRoute

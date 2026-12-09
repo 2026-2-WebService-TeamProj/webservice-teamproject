@@ -1,14 +1,20 @@
 import classNames from 'classnames'
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ArticleList, FollowProfileButton } from '../components'
 import { useAuth, useProfileQuery } from '../hooks'
 
 function Profile() {
+  const { username: routeUsername } = useParams()
   const { data } = useProfileQuery()
   const { authUser } = useAuth()
   const [filters, setFilters] = React.useState({ author: '', favorited: '' })
-  const { username, image, bio } = data.profile
+  const profile = data?.profile || {
+    username: routeUsername,
+    image: authUser?.username === routeUsername ? authUser.image : '',
+    bio: '',
+  }
+  const { username, image, bio } = profile
   const canUpdateProfile = authUser?.username === username
 
   const setAuthorFilter = React.useCallback(() => {

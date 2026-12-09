@@ -24,7 +24,7 @@ const state = proxyWithComputed(
     authUser: getAuthUser(),
   },
   {
-    isAuth: (snap) => !isEmpty(snap.authUser),
+    isAuth: (snap) => Boolean(snap.authUser.token),
   }
 )
 
