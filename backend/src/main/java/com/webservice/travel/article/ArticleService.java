@@ -50,9 +50,9 @@ public class ArticleService {
     private final UserRepository userRepository;
 
     @Transactional
-    public ArticleResponse createArticle(ArticleCreateRequest request) {
-        User user = userRepository.findById(request.userId())
-                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다. id = " + request.userId()));
+    public ArticleResponse createArticle(ArticleCreateRequest request, Long authenticatedUserId) { // Controller가 전달한 로그인 사용자 ID를 받습니다.
+        User user = userRepository.findById(authenticatedUserId) // 로그인 사용자를 조회합니다.
+                .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다. id = " + authenticatedUserId)); // 해당 사용자가 없으면 404 처리합니다.
 
         Article article = Article.builder()
                 .user(user)
