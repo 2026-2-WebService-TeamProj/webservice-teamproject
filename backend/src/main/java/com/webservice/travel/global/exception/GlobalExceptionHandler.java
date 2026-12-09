@@ -12,6 +12,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.security.authentication.BadCredentialsException; // 로그인 실패 예외를 처리합니다.
 
 import java.util.stream.Collectors;
 
@@ -35,6 +36,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException exception) {
         return error(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(BadCredentialsException.class) // 잘못된 로그인 정보를 처리합니다.
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException exception) {
+        return error(HttpStatus.UNAUTHORIZED, exception.getMessage()); // HTTP 401로 반환합니다.
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -25,3 +25,8 @@ spring:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+app: # 프로젝트 자체 설정입니다.
+  jwt: # JWT 관련 설정입니다.
+    secret: ${JWT_SECRET:local-development-secret-change-this-before-deploy-2026} # 로컬 실행용 키이며 배포 환경에서는 JWT_SECRET을 설정해야 합니다.
+    expiration-ms: 86400000 # 토큰 만료 시간을 24시간으로 설정합니다.
