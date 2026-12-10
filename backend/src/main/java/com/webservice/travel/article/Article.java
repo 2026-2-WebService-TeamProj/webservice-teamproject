@@ -68,10 +68,11 @@ public class Article {
     }
 
     /** 게시글 수정 (PUT /api/articles/{id}) */
-    public void update(String title, String body, String region) {
+    public void update(String title, String body, String region, String placeId) {
         this.title = title;
         this.body = body;
         this.region = region;
+        this.placeId = placeId;
     }
 
     @PrePersist

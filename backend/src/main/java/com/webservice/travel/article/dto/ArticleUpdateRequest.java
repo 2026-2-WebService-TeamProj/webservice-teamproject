@@ -14,6 +14,10 @@ public record ArticleUpdateRequest(
 
         @NotBlank(message = "지역을 입력해 주세요.")
         @Size(max = 30, message = "지역은 30자 이내로 입력해 주세요.")
-        String region
+        String region,
+
+        // 선택하지 않은 경우 null을 허용하고, ID 길이만 확인합니다.
+        @Size(max = 30, message = "관광지 ID는 30자 이내로 입력해 주세요.")
+        String placeId
 ) {
 }

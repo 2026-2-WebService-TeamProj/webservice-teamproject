@@ -43,6 +43,128 @@ button:focus {
   font-size: 0.85rem;
 }
 
+/* 관광지 정보는 제목 아래 작은 태그로 두고, 눌렀을 때만 팝오버로 보여줍니다. */
+.tourist-spot-popover-anchor {
+  position: relative;
+  display: inline-flex;
+  margin: 0.15rem 0 0.8rem;
+  vertical-align: top;
+}
+
+.tourist-spot-trigger {
+  border: 1px solid #d8e8d8;
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  background: #f5faf5;
+  color: #398b4a;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.tourist-spot-trigger:hover,
+.tourist-spot-trigger:focus-visible {
+  border-color: #5cb85c;
+  background: #edf7ed;
+}
+
+.tourist-spot-popover {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: calc(100% + 0.75rem);
+  width: min(340px, calc(100vw - 2rem));
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  padding: 0.85rem;
+  border: 1px solid #e4e8e4;
+  border-radius: 0.6rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
+  color: #373a3c;
+  text-align: left;
+}
+
+.tourist-spot-popover::before {
+  position: absolute;
+  top: 1rem;
+  left: -0.4rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  transform: rotate(45deg);
+  border-bottom: 1px solid #e4e8e4;
+  border-left: 1px solid #e4e8e4;
+  background: #fff;
+  content: '';
+}
+
+.tourist-spot-popover-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.tourist-spot-popover-content strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.tourist-spot-popover-content p {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+}
+
+.tourist-spot-popover-content .tourist-spot-popover-overview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: #777;
+}
+
+.tourist-spot-popover-content .tourist-spot-popover-overview.is-expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.tourist-spot-overview-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #398b4a;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.tourist-spot-overview-toggle:hover,
+.tourist-spot-overview-toggle:focus-visible {
+  color: #286b36;
+  text-decoration: underline;
+}
+
+.tourist-spot-popover-image {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 72px;
+  border-radius: 0.35rem;
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .tourist-spot-popover {
+    top: calc(100% + 0.5rem);
+    left: 0;
+    transform: none;
+  }
+
+  .tourist-spot-popover::before {
+    top: -0.4rem;
+    left: 1rem;
+    transform: rotate(135deg);
+  }
+}
+
 .article-description {
   color: #999;
   font-size: 1.1rem;

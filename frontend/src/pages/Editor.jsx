@@ -3,7 +3,7 @@ import React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from 'react-query'
 import api, { apiUrl, errorMessage } from '../api'
-import { useArticleDetailQuery, useArticleImagesQuery, useAuth } from '../hooks'
+import { useArticleDetailQuery, useArticleImagesQuery, useAuth, useTouristSpotsQuery } from '../hooks'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 백엔드 업로드 제한과 같게 5MB
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
@@ -27,6 +27,20 @@ function Editor() {
   const [files, setFiles] = React.useState([]) // { file, preview }
   const [fileError, setFileError] = React.useState('')
   const [submitError, setSubmitError] = React.useState('')
+  const [tourKeyword, setTourKeyword] = React.useState('') // 입력 중인 관광지 검색어
+  const [searchKeyword, setSearchKeyword] = React.useState('') // 실제로 검색을 실행한 검색어
+  const [selectedSpot, setSelectedSpot] = React.useState(null) // 사용자가 선택한 관광지
+  const [placeSelectionChanged, setPlaceSelectionChanged] = React.useState(false) // 기존 관광지 연결을 바꿨는지 확인
+  const touristSpotsQuery = useTouristSpotsQuery(searchKeyword)
+  const touristSpots = touristSpotsQuery.data || []
+
+  function searchTouristSpots(event) {
+    event.preventDefault() // Enter 입력 시 후기 폼이 제출되는 것을 막습니다.
+    const keyword = tourKeyword.trim()
+    if (keyword.length < 2) return
+
+    setSearchKeyword(keyword)
+  }
 
   // 미리보기용 object URL은 화면을 떠날 때 정리한다.
   const filesRef = React.useRef(files)
@@ -66,16 +80,19 @@ function Editor() {
   async function onSubmit(values) {
     setSubmitError('')
 
+    // 수정 화면에서 관광지를 건드리지 않았으면 기존 placeId를 유지합니다.
+    const placeId = placeSelectionChanged ? selectedSpot?.placeId || null : article.placeId || null
     let articleId = id
     try {
       if (isEdit) {
         const { title, body, region } = values
-        await api.put(`/articles/${id}`, { title, body, region })
+        await api.put(`/articles/${id}`, { title, body, region, placeId })
       } else {
         const { data } = await api.post('/articles', {
           title: values.title,
           body: values.body,
           region: values.region,
+          placeId,
         })
         articleId = data.id
       }
@@ -141,6 +158,84 @@ function Editor() {
                       </fieldset>
                       <fieldset className="form-group">
                         <Field name="region" type="text" className="form-control" placeholder="여행 지역 (예: 제주, 부산)" />
+                      </fieldset>
+                      <fieldset className="form-group">
+                        <label htmlFor="tourist-spot-search">관광지 검색</label>
+                        <div>
+                          <input
+                            id="tourist-spot-search"
+                            type="text"
+                            className="form-control"
+                            value={tourKeyword}
+                            onChange={(event) => setTourKeyword(event.target.value)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') searchTouristSpots(event)
+                            }}
+                            placeholder="관광지명을 입력하세요"
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-outline-secondary mt-2"
+                            disabled={tourKeyword.trim().length < 2}
+                            onClick={searchTouristSpots}
+                          >
+                            검색
+                          </button>
+                        </div>
+
+                        {touristSpotsQuery.isLoading && <p>관광지를 검색하고 있어요...</p>}
+
+                        {touristSpotsQuery.isError && (
+                          <p className="text-danger">
+                            {errorMessage(touristSpotsQuery.error, '관광지를 검색하지 못했습니다.')}
+                          </p>
+                        )}
+
+                        {touristSpotsQuery.isSuccess && touristSpots.length === 0 && (
+                          <p>검색 결과가 없습니다.</p>
+                        )}
+
+                        {touristSpots.length > 0 && (
+                          <div className="list-group mt-2">
+                            {touristSpots.map((spot) => (
+                              <button
+                                key={spot.placeId}
+                                type="button"
+                                className="list-group-item list-group-item-action text-left"
+                                onClick={() => {
+                                  setSelectedSpot(spot)
+                                  setPlaceSelectionChanged(true)
+                                }}
+                              >
+                                {spot.imageUrl && (
+                                  <img
+                                    src={spot.imageUrl}
+                                    alt=""
+                                    style={{ width: 80, height: 60, objectFit: 'cover', marginRight: 12 }}
+                                  />
+                                )}
+                                <strong>{spot.title}</strong>
+                                <div>{spot.address}</div>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+
+                        {selectedSpot && (
+                          <div className="alert alert-info mt-2">
+                            선택한 관광지: <strong>{selectedSpot.title}</strong> — {selectedSpot.address}
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-secondary ml-2"
+                              onClick={() => {
+                                setSelectedSpot(null)
+                                setPlaceSelectionChanged(true)
+                              }}
+                            >
+                              선택 해제
+                            </button>
+                          </div>
+                        )}
                       </fieldset>
                       <fieldset className="form-group">
                         <Field name="body" as="textarea" className="form-control" rows={8} placeholder="여행 후기를 적어 주세요" />
