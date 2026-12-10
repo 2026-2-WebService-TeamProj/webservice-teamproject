@@ -3,20 +3,21 @@ import React from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from 'react-query'
 import api, { apiUrl, errorMessage } from '../api'
-import { useArticleDetailQuery, useArticleImagesQuery } from '../hooks'
+import { useArticleDetailQuery, useArticleImagesQuery, useAuth } from '../hooks'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024 // 백엔드 업로드 제한과 같게 5MB
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 
 // 후기 작성·수정 화면
 // - 수정: GET /api/articles/{id}로 불러와서 PUT /api/articles/{id}로 저장
-// - 작성: POST /api/articles (로그인 연동 전이라 작성자 ID를 직접 입력)
+// - 작성: POST /api/articles (작성자는 JWT에서 백엔드가 확인)
 // - 이미지: 저장한 뒤 선택한 파일을 POST /api/articles/{id}/images로 한 장씩 업로드
 function Editor() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { slug: id } = useParams()
   const isEdit = !!id
+  const { authUser } = useAuth()
 
   const articleQuery = useArticleDetailQuery(id)
   const imagesQuery = useArticleImagesQuery(id)
@@ -71,7 +72,11 @@ function Editor() {
         const { title, body, region } = values
         await api.put(`/articles/${id}`, { title, body, region })
       } else {
-        const { data } = await api.post('/articles', { ...values, userId: Number(values.userId) })
+        const { data } = await api.post('/articles', {
+          title: values.title,
+          body: values.body,
+          region: values.region,
+        })
         articleId = data.id
       }
     } catch (error) {
@@ -94,7 +99,7 @@ function Editor() {
 
     queryClient.invalidateQueries(['article', String(articleId)])
     queryClient.invalidateQueries(['articleImages', String(articleId)])
-    queryClient.invalidateQueries('/articles')
+    queryClient.invalidateQueries(['/articles'])
     navigate(`/article/${articleId}`)
   }
 
@@ -119,7 +124,6 @@ function Editor() {
                 title: article.title || '',
                 region: article.region || '',
                 body: article.body || '',
-                userId: '',
               }}
               enableReinitialize
             >
@@ -141,12 +145,7 @@ function Editor() {
                       <fieldset className="form-group">
                         <Field name="body" as="textarea" className="form-control" rows={8} placeholder="여행 후기를 적어 주세요" />
                       </fieldset>
-                      {!isEdit && (
-                        <fieldset className="form-group">
-                          {/* 로그인 연동 전 임시 입력칸: 로그인이 붙으면 로그인한 사용자로 대체 */}
-                          <Field name="userId" type="number" min="1" className="form-control" placeholder="작성자 ID (로그인 연동 전 임시)" />
-                        </fieldset>
-                      )}
+                      {!isEdit && <p className="text-muted">작성자: {authUser?.nickname || authUser?.username}</p>}
 
                       <fieldset className="form-group">
                         <label htmlFor="article-images" className="image-upload-label">

@@ -12,6 +12,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.security.authentication.BadCredentialsException; // 로그인 실패 예외를 처리합니다.
+import org.springframework.security.access.AccessDeniedException; // 권한 부족 예외를 처리하기 위해 가져옵니다.
 
 import java.util.stream.Collectors;
 
@@ -35,6 +37,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException exception) {
         return error(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(BadCredentialsException.class) // 잘못된 로그인 정보를 처리합니다.
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException exception) {
+        return error(HttpStatus.UNAUTHORIZED, exception.getMessage()); // HTTP 401로 반환합니다.
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -74,6 +81,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception exception) {
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "서버 내부 오류가 발생했습니다.");
+    }
+
+    @ExceptionHandler(AccessDeniedException.class) // 작성자 권한이 없는 경우 이 메서드가 처리합니다.
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException exception) { // 권한 오류 응답을 만듭니다.
+        return error(HttpStatus.FORBIDDEN, exception.getMessage()); // HTTP 403과 오류 메시지를 반환합니다.
     }
 
     private ResponseEntity<ErrorResponse> error(HttpStatus status, String message) {

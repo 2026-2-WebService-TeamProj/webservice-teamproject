@@ -1,15 +1,18 @@
 import React from 'react'
 import { useQueryClient } from 'react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth, useFollowAuthorMutation, useProfileQuery } from '../hooks'
 import FollowButton from './FollowButton'
 
 function FollowProfileButton() {
   const { data } = useProfileQuery()
+  const { username: routeUsername } = useParams()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { isAuth } = useAuth()
-  const { following, username } = data.profile
+  const profile = data?.profile || {}
+  const following = profile.following || false
+  const username = profile.username || routeUsername
   const queryKey = `/profiles/${username}`
 
   const { mutate, isLoading } = useFollowAuthorMutation({
@@ -42,7 +45,7 @@ function FollowProfileButton() {
 
   return (
     <FollowButton
-      disabled={isLoading}
+      disabled={isLoading || !data?.profile}
       following={following}
       onClick={() => mutate({ following, username })}
       username={username}
