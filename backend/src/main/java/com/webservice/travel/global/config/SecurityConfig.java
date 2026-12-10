@@ -20,6 +20,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // 브라우저의 CORS 사전 요청을 허용합니다.
                         .requestMatchers(HttpMethod.POST, "/api/users", "/api/auth/login").permitAll() // 회원가입과 로그인은 인증 없이 허용합니다.
+                        .requestMatchers(HttpMethod.GET, "/api/users/me/**").authenticated() // 내 북마크 등 본인 정보 조회는 로그인 필요
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll() // 게시글 등 조회 API는 공개합니다.
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll() // Swagger 문서를 공개합니다.
                         .anyRequest().authenticated() // 그 외 요청은 유효한 JWT가 있어야 허용합니다.
