@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import BookmarkButton from './BookmarkButton'
 import DeleteArticleButton from './DeleteArticleButton'
 import { useAuth } from '../hooks'
 
@@ -20,8 +21,12 @@ function ArticleMeta({ article }) {
           {edited && ` (수정 ${formatDate(updatedAt)})`}
         </span>
       </div>
+      <span>
+        <BookmarkButton articleId={id} />
+      </span>
       {isAuthor && (
         <span>
+          &nbsp;&nbsp;
           <Link className="btn btn-outline-secondary btn-sm" to={`/editor/${id}`}>
             <i className="ion-edit" /> 수정
           </Link>

@@ -1,11 +1,11 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useArticleQuery } from '../hooks'
-import FavoriteArticleButton from './FavoriteArticleButton'
+import BookmarkButton from './BookmarkButton'
 
 function ArticlePreview({ article }) {
   const { data } = useArticleQuery({ article })
-  const { slug, author, createdAt, favoritesCount, favorited, title, body, tagList } = data?.article
+  const { slug, author, createdAt, title, body, tagList } = data?.article
 
   return (
     <div className="article-preview" key={slug}>
@@ -19,9 +19,8 @@ function ArticlePreview({ article }) {
           </Link>
           <span className="date">{new Date(createdAt).toDateString()}</span>
         </div>
-        <FavoriteArticleButton className="pull-xs-right" favorited={favorited} slug={slug}>
-          &nbsp;{favoritesCount}
-        </FavoriteArticleButton>
+        {/* Conduit의 좋아요(하트) 대신 북마크 수를 보여주고, 누르면 북마크 추가/취소 */}
+        <BookmarkButton articleId={slug} compact className="pull-xs-right" />
       </div>
       <Link to={`/article/${slug}`} className="preview-link">
         <h1>{title}</h1>

@@ -1,14 +1,15 @@
 import classNames from 'classnames'
 import React from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArticleList, FollowProfileButton } from '../components'
+import { ArticleList, BookmarkList, FollowProfileButton } from '../components'
 import { useAuth, useProfileQuery } from '../hooks'
 
 function Profile() {
   const { username: routeUsername } = useParams()
   const { data } = useProfileQuery()
   const { authUser } = useAuth()
-  const [filters, setFilters] = React.useState({ author: '', favorited: '' })
+  // 'articles': 이 사용자가 쓴 글, 'bookmarks': 내가 북마크한 글 (본인 프로필에서만)
+  const [tab, setTab] = React.useState('articles')
   const profile = data?.profile || {
     username: routeUsername,
     image: authUser?.username === routeUsername ? authUser.image : '',
@@ -17,13 +18,12 @@ function Profile() {
   const { username, image, bio } = profile
   const canUpdateProfile = authUser?.username === username
 
-  const setAuthorFilter = React.useCallback(() => {
-    setFilters({ author: username, favorited: '' })
+  // 다른 사용자의 프로필로 이동하면 다시 '쓴 글' 탭으로
+  React.useEffect(() => {
+    setTab('articles')
   }, [username])
 
-  React.useEffect(() => {
-    setAuthorFilter()
-  }, [username, setAuthorFilter])
+  const showBookmarks = canUpdateProfile && tab === 'bookmarks'
 
   return (
     <div className="profile-page">
@@ -53,29 +53,31 @@ function Profile() {
               <ul className="nav nav-pills outline-active">
                 <li className="nav-item">
                   <button
-                    onClick={setAuthorFilter}
+                    onClick={() => setTab('articles')}
                     type="button"
                     className={classNames('nav-link', {
-                      active: filters?.author,
+                      active: !showBookmarks,
                     })}
                   >
-                    My Articles
+                    작성한 글
                   </button>
                 </li>
-                <li className="nav-item">
-                  <button
-                    onClick={() => setFilters({ author: '', favorited: username })}
-                    type="button"
-                    className={classNames('nav-link', {
-                      active: filters?.favorited,
-                    })}
-                  >
-                    Favorited Articles
-                  </button>
-                </li>
+                {canUpdateProfile && (
+                  <li className="nav-item">
+                    <button
+                      onClick={() => setTab('bookmarks')}
+                      type="button"
+                      className={classNames('nav-link', {
+                        active: showBookmarks,
+                      })}
+                    >
+                      <i className="ion-bookmark" /> 북마크한 글
+                    </button>
+                  </li>
+                )}
               </ul>
             </div>
-            <ArticleList filters={filters} />
+            {showBookmarks ? <BookmarkList /> : <ArticleList filters={{ author: username, favorited: '' }} />}
           </div>
         </div>
       </div>
