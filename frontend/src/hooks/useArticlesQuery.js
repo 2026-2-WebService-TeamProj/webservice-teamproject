@@ -2,7 +2,7 @@ import { useQuery } from 'react-query'
 import api from '../api'
 
 // 백엔드 ArticleResponse를 현재 목록 화면에서 사용하는 형태로 변환합니다.
-function toArticleView(article) {
+export function toArticleView(article) {
   return {
     id: article.id,
     slug: String(article.id),
