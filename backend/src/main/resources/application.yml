@@ -9,6 +9,8 @@ spring:
     driver-class-name: org.mariadb.jdbc.Driver
 
   jpa:
+    # 학교 DB(MariaDB 10.1)에서 컬럼·FK 추가가 되도록 만든 방언
+    database-platform: com.webservice.travel.global.config.LegacyMariaDBDialect
     hibernate:
       ddl-auto: update
     show-sql: true
