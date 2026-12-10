@@ -2,6 +2,7 @@ package com.webservice.travel.article;
 
 import com.webservice.travel.article.dto.ArticleResponse;
 import com.webservice.travel.article.dto.ArticleUpdateRequest;
+import com.webservice.travel.bookmark.BookmarkRepository;
 import com.webservice.travel.global.exception.NotFoundException;
 import com.webservice.travel.image.ArticleImageRepository;
 import com.webservice.travel.article.dto.ArticleCreateRequest;
@@ -21,6 +22,7 @@ public class ArticleService {
 
     private final ArticleRepository articleRepository;
     private final ArticleImageRepository articleImageRepository;
+    private final BookmarkRepository bookmarkRepository;
 
     public ArticleResponse getArticle(Long id) {
         Article article = findArticle(id);
@@ -49,8 +51,9 @@ public class ArticleService {
     public void deleteArticle(Long id, Long authenticatedUserId) {
         Article article = findArticle(id);
         checkAuthor(article, authenticatedUserId); // 작성자 본인인지 확인합니다.
-        // 첨부 이미지를 먼저 지운 뒤 후기를 삭제한다.
+        // 첨부 이미지와 북마크를 먼저 지운 뒤 후기를 삭제한다.
         articleImageRepository.deleteByArticleId(id);
+        bookmarkRepository.deleteByArticleId(id);
         articleRepository.delete(article);
     }
 
