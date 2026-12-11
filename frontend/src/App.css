@@ -43,92 +43,149 @@ button:focus {
   font-size: 0.85rem;
 }
 
-/* 관광지 정보는 제목 아래 작은 태그로 두고, 눌렀을 때만 팝오버로 보여줍니다. */
-.tourist-spot-popover-anchor {
-  position: relative;
+/* 제목과 관광지 태그를 본문 첫 열의 시작선에 맞춥니다. */
+.article-detail-title-layout {
+  margin: 0 -15px;
+}
+
+.article-title-column {
+  padding: 0 15px;
+}
+
+.article-title-column h1 {
+  margin: 0 0 0.75rem;
+  color: #333;
+}
+
+.article-page .article-title-banner {
+  padding: 2rem 0 1.75rem;
+  margin-bottom: 0;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+}
+
+.article-page .article-title-banner .article-title-container {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.article-page .article-title-banner h1 {
+  color: #333;
+}
+
+.article-title-meta {
+  margin-top: 1rem;
+}
+
+.article-title-meta .article-meta {
+  margin: 0;
+}
+
+.article-title-meta .article-meta .author {
+  color: #5cb85c;
+}
+
+.article-title-meta .article-meta .date {
+  color: #999;
+}
+
+.article-selected-tourist {
   display: inline-flex;
-  margin: 0.15rem 0 0.8rem;
-  vertical-align: top;
-}
-
-.tourist-spot-trigger {
-  border: 1px solid #d8e8d8;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #d8ebd8;
   border-radius: 999px;
-  padding: 0.25rem 0.7rem;
-  background: #f5faf5;
+  background: #f1f8f1;
   color: #398b4a;
-  font: inherit;
   font-size: 0.9rem;
-  cursor: pointer;
+  line-height: 1.35;
 }
 
-.tourist-spot-trigger:hover,
-.tourist-spot-trigger:focus-visible {
-  border-color: #5cb85c;
-  background: #edf7ed;
+/* 홈 화면의 9:3 열과 15px 거터를 동일하게 재현합니다. */
+.article-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 -15px;
 }
 
-.tourist-spot-popover {
-  position: absolute;
-  z-index: 20;
-  top: 0;
-  left: calc(100% + 0.75rem);
-  width: min(340px, calc(100vw - 2rem));
-  max-height: min(70vh, 520px);
-  overflow-y: auto;
-  padding: 0.85rem;
-  border: 1px solid #e4e8e4;
-  border-radius: 0.6rem;
-  background: #fff;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
-  color: #373a3c;
-  text-align: left;
+.article-detail-layout.has-tourist-spot {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
 }
 
-.tourist-spot-popover::before {
-  position: absolute;
-  top: 1rem;
-  left: -0.4rem;
-  width: 0.7rem;
-  height: 0.7rem;
-  transform: rotate(45deg);
-  border-bottom: 1px solid #e4e8e4;
-  border-left: 1px solid #e4e8e4;
-  background: #fff;
-  content: '';
+.article-main-column,
+.article-tourist-sidebar {
+  min-width: 0;
+  padding: 0 15px;
 }
 
-.tourist-spot-popover-content {
+/* 홈 인기 지역 사이드바와 같은 긴 세로 구분선입니다. */
+.article-tourist-info {
+  min-height: 100%;
+  border-left: 2px solid #eee;
+  padding-left: 1rem;
+}
+
+.article-tourist-info h2 {
+  margin: 0 0 0.85rem;
+  color: #555;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.article-tourist-summary {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
-.tourist-spot-popover-content strong {
+.article-tourist-image {
   display: block;
-  margin-bottom: 0.3rem;
+  flex: 0 0 104px;
+  width: 104px;
+  height: 78px;
+  margin: 0;
+  border-radius: 0.25rem;
+  object-fit: cover;
 }
 
-.tourist-spot-popover-content p {
+.article-tourist-heading {
+  min-width: 0;
+}
+
+.article-tourist-info h3 {
   margin: 0 0 0.35rem;
-  font-size: 0.85rem;
+  color: #333;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
-.tourist-spot-popover-content .tourist-spot-popover-overview {
+.article-tourist-address {
+  margin-bottom: 0;
+  color: #777;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.article-tourist-overview p {
   display: -webkit-box;
   overflow: hidden;
+  margin-bottom: 0.35rem;
+  color: #626a70;
+  font-size: 0.9rem;
+  line-height: 1.65;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  color: #777;
+  -webkit-line-clamp: 4;
 }
 
-.tourist-spot-popover-content .tourist-spot-popover-overview.is-expanded {
+.article-tourist-overview p.is-expanded {
   display: block;
   overflow: visible;
   -webkit-line-clamp: unset;
 }
 
-.tourist-spot-overview-toggle {
+.article-tourist-overview-toggle {
   padding: 0;
   border: 0;
   background: transparent;
@@ -137,31 +194,27 @@ button:focus {
   cursor: pointer;
 }
 
-.tourist-spot-overview-toggle:hover,
-.tourist-spot-overview-toggle:focus-visible {
+.article-tourist-overview-toggle:hover,
+.article-tourist-overview-toggle:focus-visible {
   color: #286b36;
   text-decoration: underline;
 }
 
-.tourist-spot-popover-image {
-  flex: 0 0 88px;
-  width: 88px;
-  height: 72px;
-  border-radius: 0.35rem;
-  object-fit: cover;
-}
-
 @media (max-width: 767px) {
-  .tourist-spot-popover {
-    top: calc(100% + 0.5rem);
-    left: 0;
-    transform: none;
+  .article-detail-layout.has-tourist-spot {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .tourist-spot-popover::before {
-    top: -0.4rem;
-    left: 1rem;
-    transform: rotate(135deg);
+  .article-tourist-sidebar {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+  }
+
+  .article-tourist-info {
+    border-top: 2px solid #eee;
+    border-left: 0;
+    padding-left: 0;
+    padding-top: 1rem;
   }
 }
 
@@ -172,6 +225,32 @@ button:focus {
 
 .article-body {
   white-space: pre-line;
+}
+
+.user-avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #d7ead8;
+  border-radius: 50%;
+  background: #eff7ef;
+  color: #4b9b58;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.user-avatar-placeholder {
+  font-size: 0.62em;
+}
+
+.article-meta-avatar {
+  margin-right: 0.5rem;
+}
+
+.navbar-user-avatar {
+  margin-right: 4px;
 }
 
 /* 후기 첨부 이미지 (상세 화면) */
@@ -239,4 +318,145 @@ button:focus {
 
 .image-upload-item.is-new img {
   border: 2px dashed #5cb85c;
+}
+
+/* 에디터 관광지 검색: 검색창과 버튼을 나란히 두고 결과를 같은 크기의 카드로 정렬합니다. */
+.tourist-spot-search-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.tourist-spot-search-row .form-control {
+  min-width: 0;
+  margin: 0;
+}
+
+.tourist-spot-search-row .btn {
+  flex: 0 0 auto;
+}
+
+.tourist-spot-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 0.65rem;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 0.15rem 0.25rem 0.25rem 0.05rem;
+}
+
+.tourist-spot-result {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 0.75rem;
+  border: 1px solid #e2e7e2;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #373a3c;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.tourist-spot-result:hover,
+.tourist-spot-result:focus-visible {
+  border-color: #83c58b;
+  background: #fbfefb;
+  box-shadow: 0 2px 8px rgb(46 125 50 / 10%);
+}
+
+.tourist-spot-result.is-selected {
+  border-color: #5cb85c;
+  background: #f2faf2;
+  box-shadow: 0 0 0 1px #5cb85c;
+}
+
+.tourist-spot-result-icon {
+  display: grid;
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #eff7ef;
+  color: #42944e;
+  font-size: 1.05rem;
+}
+
+.tourist-spot-result-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.tourist-spot-result-copy strong,
+.tourist-spot-result-copy span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.tourist-spot-result-copy strong {
+  color: #333;
+  font-size: 0.95rem;
+  -webkit-line-clamp: 1;
+}
+
+.tourist-spot-result-copy span {
+  color: #7b8288;
+  font-size: 0.82rem;
+  -webkit-line-clamp: 2;
+}
+
+.tourist-spot-result-check {
+  flex: 0 0 auto;
+  color: #48a653;
+  font-size: 1.15rem;
+}
+
+.tourist-spot-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d7ead8;
+  border-radius: 0.45rem;
+  background: #f5faf5;
+  color: #397b43;
+  font-size: 0.9rem;
+}
+
+.tourist-spot-clear {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: #6d7770;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.tourist-spot-clear:hover,
+.tourist-spot-clear:focus-visible {
+  color: #a94442;
+  text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+  .tourist-spot-search-row {
+    gap: 0.35rem;
+  }
+
+  .tourist-spot-results {
+    grid-template-columns: 1fr;
+    max-height: 280px;
+  }
 }

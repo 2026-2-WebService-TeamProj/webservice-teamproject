@@ -1,6 +1,7 @@
 import { Formik, Form, Field } from 'formik'
 import React from 'react'
 import { useAddCommentMutation, useArticleQuery } from '../hooks'
+import UserAvatar from './UserAvatar'
 
 function ArticleCommentForm() {
   const { data } = useArticleQuery()
@@ -32,7 +33,7 @@ function ArticleCommentForm() {
             />
           </div>
           <div className="card-footer">
-            <img src={author?.image} className="comment-author-img" />
+            <UserAvatar image={author?.image} className="comment-author-img" alt={`${author?.username || '사용자'} 프로필`} />
             <button disabled={isSubmitting} type="submit" className="btn btn-sm btn-primary">
               댓글 등록
             </button>

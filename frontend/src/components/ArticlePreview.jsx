@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { useArticleQuery } from '../hooks'
 import BookmarkButton from './BookmarkButton'
+import UserAvatar from './UserAvatar'
 
 function ArticlePreview({ article }) {
   const { data } = useArticleQuery({ article })
@@ -11,7 +12,7 @@ function ArticlePreview({ article }) {
     <div className="article-preview" key={slug}>
       <div className="article-meta">
         <Link to={`/profile/${author?.username}`}>
-          <img src={author?.image} />
+          <UserAvatar image={author?.image} alt={`${author?.username || '사용자'} 프로필`} />
         </Link>
         <div className="info">
           <Link to={`/profile/${author?.username}`} className="author">

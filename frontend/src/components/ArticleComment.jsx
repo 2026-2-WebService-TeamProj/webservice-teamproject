@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import { useArticleCommentQuery, useAuth, useDeleteCommentMutation } from '../hooks'
+import UserAvatar from './UserAvatar'
 
 function ArticleComment({ comment }) {
   const { data } = useArticleCommentQuery({ comment })
@@ -17,7 +18,7 @@ function ArticleComment({ comment }) {
       {id && (
         <div className="card-footer">
           <Link to={`/profile/${author?.username}`} className="comment-author">
-            <img src={author?.image} className="comment-author-img" />
+            <UserAvatar image={author?.image} className="comment-author-img" alt={`${author?.username || '사용자'} 프로필`} />
           </Link>
           &nbsp;
           <Link to={`/profile/${author?.username}`} className="comment-author">
