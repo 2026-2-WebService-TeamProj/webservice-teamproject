@@ -161,7 +161,7 @@ function Editor() {
                       </fieldset>
                       <fieldset className="form-group">
                         <label htmlFor="tourist-spot-search">관광지 검색</label>
-                        <div>
+                        <div className="tourist-spot-search-row">
                           <input
                             id="tourist-spot-search"
                             type="text"
@@ -175,7 +175,7 @@ function Editor() {
                           />
                           <button
                             type="button"
-                            className="btn btn-outline-secondary mt-2"
+                            className="btn btn-outline-primary"
                             disabled={tourKeyword.trim().length < 2}
                             onClick={searchTouristSpots}
                           >
@@ -196,37 +196,39 @@ function Editor() {
                         )}
 
                         {touristSpots.length > 0 && (
-                          <div className="list-group mt-2">
+                          <div className="tourist-spot-results mt-2" aria-label="관광지 검색 결과">
                             {touristSpots.map((spot) => (
                               <button
                                 key={spot.placeId}
                                 type="button"
-                                className="list-group-item list-group-item-action text-left"
+                                className={`tourist-spot-result ${selectedSpot?.placeId === spot.placeId ? 'is-selected' : ''}`}
+                                aria-pressed={selectedSpot?.placeId === spot.placeId}
                                 onClick={() => {
                                   setSelectedSpot(spot)
                                   setPlaceSelectionChanged(true)
                                 }}
                               >
-                                {spot.imageUrl && (
-                                  <img
-                                    src={spot.imageUrl}
-                                    alt=""
-                                    style={{ width: 80, height: 60, objectFit: 'cover', marginRight: 12 }}
-                                  />
+                                <span className="tourist-spot-result-icon" aria-hidden="true">
+                                  <i className="ion-location" />
+                                </span>
+                                <span className="tourist-spot-result-copy">
+                                  <strong>{spot.title}</strong>
+                                  <span>{spot.address || '주소 정보 없음'}</span>
+                                </span>
+                                {selectedSpot?.placeId === spot.placeId && (
+                                  <i className="ion-checkmark-circled tourist-spot-result-check" aria-label="선택됨" />
                                 )}
-                                <strong>{spot.title}</strong>
-                                <div>{spot.address}</div>
                               </button>
                             ))}
                           </div>
                         )}
 
                         {selectedSpot && (
-                          <div className="alert alert-info mt-2">
-                            선택한 관광지: <strong>{selectedSpot.title}</strong> — {selectedSpot.address}
+                          <div className="tourist-spot-selected mt-2">
+                            <span><i className="ion-checkmark-circled" /> 선택한 관광지: <strong>{selectedSpot.title}</strong></span>
                             <button
                               type="button"
-                              className="btn btn-sm btn-outline-secondary ml-2"
+                              className="tourist-spot-clear"
                               onClick={() => {
                                 setSelectedSpot(null)
                                 setPlaceSelectionChanged(true)

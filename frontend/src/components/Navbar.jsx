@@ -1,6 +1,7 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAuth } from '../hooks'
+import UserAvatar from './UserAvatar'
 
 function Navbar() {
   const { isAuth, authUser } = useAuth()
@@ -33,7 +34,7 @@ function Navbar() {
               </li>
               <li className="nav-item">
                 <NavLink className="nav-link" to={`/@${authUser?.username}`}>
-                  <img style={{ width: 24, height: 24, marginRight: 4, borderRadius: '50%' }} src={authUser?.image} />
+                  <UserAvatar image={authUser?.image} size={24} className="navbar-user-avatar" alt={`${authUser?.username || '사용자'} 프로필`} />
                   {authUser?.username}
                 </NavLink>
               </li>

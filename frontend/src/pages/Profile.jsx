@@ -1,7 +1,7 @@
 import classNames from 'classnames'
 import React from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArticleList, BookmarkList, FollowProfileButton } from '../components'
+import { ArticleList, BookmarkList, FollowProfileButton, UserAvatar } from '../components'
 import { useAuth, useProfileQuery } from '../hooks'
 
 function Profile() {
@@ -31,7 +31,7 @@ function Profile() {
         <div className="container">
           <div className="row">
             <div className="col-xs-12 col-md-10 offset-md-1">
-              <img src={image} className="user-img" />
+              <UserAvatar image={image} className="user-img" size={100} alt={`${username} 프로필`} />
               <h4>{username}</h4>
               <p>{bio}</p>
               {canUpdateProfile ? (

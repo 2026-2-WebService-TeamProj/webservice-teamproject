@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import BookmarkButton from './BookmarkButton'
 import DeleteArticleButton from './DeleteArticleButton'
 import { useAuth } from '../hooks'
+import UserAvatar from './UserAvatar'
 
 const formatDate = (value) => new Date(value).toLocaleDateString('ko-KR')
 
@@ -14,6 +15,7 @@ function ArticleMeta({ article }) {
 
   return (
     <div className="article-meta">
+      <UserAvatar size={36} className="article-meta-avatar" alt={`${authorNickname || '사용자'} 프로필`} />
       <div className="info">
         <span className="author">{authorNickname}</span>
         <span className="date">
